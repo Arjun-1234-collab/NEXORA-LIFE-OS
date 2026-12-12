@@ -1,0 +1,6 @@
+{
+  "name": "Nexora Life OS",
+  "description": "Personal Life OS with daily planner, weekly timetable, Pomodoro studio, academic spaced revision, goals, 5 project subsystems, budget simulator, wellbeing tracker, and local backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

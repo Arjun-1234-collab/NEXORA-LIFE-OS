@@ -1,0 +1,308 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified Founder / Owner allowlist enforced server-side with email_verified == true
+    function isOwner() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             (request.auth.token.email == 'upadhyayarjun2014@gmail.com' ||
+              request.auth.token.email == 'nexoraarjun@gmail.com');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSurfaceStyle(style) {
+      return style in ['LIQUID_GLASS', 'CLAYMORPHISM', 'SKEUOMORPHISM', 'NEUMORPHISM', 'LIQUID_MORPHISM'];
+    }
+
+    function isValidPlan(plan) {
+      return plan in ['FREE', 'TRIAL', 'PREMIUM', 'CANCELLED', 'EXPIRED'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.role is string && data.role in ['MEMBER', 'OWNER'] &&
+             data.subscriptionPlan is string && isValidPlan(data.subscriptionPlan) &&
+             (!('ownerGrantedPlan' in data) || (data.ownerGrantedPlan is string && data.ownerGrantedPlan.size() <= 20)) &&
+             data.accentPreset is string && data.accentPreset.size() >= 1 && data.accentPreset.size() <= 40 &&
+             data.surfaceStyle is string && isValidSurfaceStyle(data.surfaceStyle) &&
+             data.darkTheme is bool &&
+             (!('soundChimeEnabled' in data) || data.soundChimeEnabled is bool) &&
+             (!('dailyTaskLimit' in data) || (data.dailyTaskLimit is int && data.dailyTaskLimit >= 1 && data.dailyTaskLimit <= 25)) &&
+             (!('focusMinutes' in data) || (data.focusMinutes is int && data.focusMinutes >= 1 && data.focusMinutes <= 180)) &&
+             (!('shortBreakMinutes' in data) || (data.shortBreakMinutes is int && data.shortBreakMinutes >= 1 && data.shortBreakMinutes <= 60)) &&
+             (!('longBreakMinutes' in data) || (data.longBreakMinutes is int && data.longBreakMinutes >= 1 && data.longBreakMinutes <= 90)) &&
+             (!('wakeHour' in data) || (data.wakeHour is int && data.wakeHour >= 0 && data.wakeHour <= 23)) &&
+             data.onboardingCompleted is bool &&
+             (data.monthlyBudgetLimit is int || data.monthlyBudgetLimit is float) &&
+             data.monthlyBudgetLimit >= 0 && data.monthlyBudgetLimit <= 10000000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 100000000 &&
+             data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 100000 &&
+             data.mathSolved is int && data.mathSolved >= 0 && data.mathSolved <= 1000000 &&
+             data.logicSolved is int && data.logicSolved >= 0 && data.logicSolved <= 1000000 &&
+             data.memoryHighLevel is int && data.memoryHighLevel >= 0 && data.memoryHighLevel <= 100 &&
+             (!('vaultNotes' in data) || (data.vaultNotes is string && data.vaultNotes.size() <= 20000)) &&
+             (!('explanationPad' in data) || (data.explanationPad is string && data.explanationPad.size() <= 20000)) &&
+             (!('codexNotes' in data) || (data.codexNotes is string && data.codexNotes.size() <= 20000)) &&
+             (!('favoriteGuideIds' in data) || (data.favoriteGuideIds is list && data.favoriteGuideIds.size() <= 100 && (data.favoriteGuideIds.size() == 0 || data.favoriteGuideIds[0] is string))) &&
+             (!('widgetOrder' in data) || (data.widgetOrder is list && data.widgetOrder.size() <= 16 && (data.widgetOrder.size() == 0 || data.widgetOrder[0] is string))) &&
+             (!('hiddenWidgets' in data) || (data.hiddenWidgets is list && data.hiddenWidgets.size() <= 16 && (data.hiddenWidgets.size() == 0 || data.hiddenWidgets[0] is string))) &&
+             (!('profileData' in data) || (data.profileData is map && data.profileData.keys().size() <= 40)) &&
+             (!('lastCompressedRawBytes' in data) || (data.lastCompressedRawBytes is int && data.lastCompressedRawBytes >= 0 && data.lastCompressedRawBytes <= 50000000)) &&
+             (!('lastCompressedBytes' in data) || (data.lastCompressedBytes is int && data.lastCompressedBytes >= 0 && data.lastCompressedBytes <= 50000000)) &&
+             (!('lastCompressedSavedPercent' in data) || (data.lastCompressedSavedPercent is int && data.lastCompressedSavedPercent >= 0 && data.lastCompressedSavedPercent <= 99)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWorkspaceEntry(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.domain is string && data.domain.size() >= 1 && data.domain.size() <= 40 &&
+             data.title is string && data.title.size() <= 500 &&
+             data.payload is map && data.payload.keys().size() <= 40 &&
+             (!('gzipBase64' in data.payload) || (data.payload.gzipBase64 is string && data.payload.gzipBase64.size() <= 600000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserSummary(data) {
+      return data.userId is string &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role is string && data.role in ['MEMBER', 'OWNER'] &&
+             data.subscriptionPlan is string && isValidPlan(data.subscriptionPlan) &&
+             (!('ownerGrantedPlan' in data) || (data.ownerGrantedPlan is string && data.ownerGrantedPlan.size() <= 20)) &&
+             data.onboardingCompleted is bool &&
+             (!('focusArea' in data) || (data.focusArea is string && data.focusArea.size() <= 40)) &&
+             (!('surfaceStyle' in data) || (data.surfaceStyle is string && isValidSurfaceStyle(data.surfaceStyle))) &&
+             (!('lastActiveMillis' in data) || (data.lastActiveMillis is int && data.lastActiveMillis >= 0)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPlatformConfig(data) {
+      return data.configId is string && data.configId.size() >= 1 && data.configId.size() <= 40 &&
+             (!('announcementTitle' in data) || (data.announcementTitle is string && data.announcementTitle.size() <= 160)) &&
+             (!('announcementMessage' in data) || (data.announcementMessage is string && data.announcementMessage.size() <= 1000)) &&
+             data.maintenanceMode is bool &&
+             (!('maintenanceBanner' in data) || (data.maintenanceBanner is string && data.maintenanceBanner.size() <= 500)) &&
+             (!('premiumMonthlyPriceDisplay' in data) || (data.premiumMonthlyPriceDisplay is string && data.premiumMonthlyPriceDisplay.size() <= 40)) &&
+             (!('premiumYearlyPriceDisplay' in data) || (data.premiumYearlyPriceDisplay is string && data.premiumYearlyPriceDisplay.size() <= 40)) &&
+             data.aiFreeDailyPromptLimit is int && data.aiFreeDailyPromptLimit >= 0 && data.aiFreeDailyPromptLimit <= 1000 &&
+             data.allowSandboxTrials is bool &&
+             data.enableCustomSurfaceEffectsForFree is bool &&
+             (!('updatedByEmail' in data) || (data.updatedByEmail is string && data.updatedByEmail.size() <= 160)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminAuditLog(data) {
+      return data.actorUid is string && data.actorUid == request.auth.uid &&
+             data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 160 &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 120 &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.details is string && data.details.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isOwner();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'role', 'subscriptionPlan',
+                         'accentPreset', 'surfaceStyle', 'darkTheme',
+                         'onboardingCompleted', 'monthlyBudgetLimit', 'xp',
+                         'bestStreak', 'mathSolved', 'logicSolved', 'memoryHighLevel',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'role', 'subscriptionPlan', 'ownerGrantedPlan',
+                         'accentPreset', 'surfaceStyle', 'darkTheme',
+                         'soundChimeEnabled', 'dailyTaskLimit', 'focusMinutes',
+                         'shortBreakMinutes', 'longBreakMinutes', 'wakeHour',
+                         'onboardingCompleted', 'monthlyBudgetLimit', 'xp',
+                         'bestStreak', 'mathSolved', 'logicSolved', 'memoryHighLevel',
+                         'vaultNotes', 'explanationPad', 'codexNotes',
+                         'favoriteGuideIds', 'widgetOrder', 'hiddenWidgets',
+                         'profileData', 'lastCompressedRawBytes', 'lastCompressedBytes', 'lastCompressedSavedPercent',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming()) &&
+                       (isOwner() || (incoming().role == 'MEMBER' && (!('ownerGrantedPlan' in incoming()) || incoming().ownerGrantedPlan == '')));
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'subscriptionPlan', 'ownerGrantedPlan', 'role', 'updatedAt'
+                         ])) ||
+                         (request.auth.uid == userId &&
+                          (isOwner() || (
+                            (!('role' in existing()) ? incoming().role == 'MEMBER' : incoming().role == existing().role) &&
+                            (!('ownerGrantedPlan' in existing())
+                              ? (!('ownerGrantedPlan' in incoming()) || incoming().ownerGrantedPlan == '')
+                              : ('ownerGrantedPlan' in incoming() && incoming().ownerGrantedPlan == existing().ownerGrantedPlan))
+                          )) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'displayName', 'email', 'role', 'subscriptionPlan', 'ownerGrantedPlan',
+                            'accentPreset', 'surfaceStyle', 'darkTheme',
+                            'soundChimeEnabled', 'dailyTaskLimit', 'focusMinutes',
+                            'shortBreakMinutes', 'longBreakMinutes', 'wakeHour',
+                            'onboardingCompleted', 'monthlyBudgetLimit', 'xp',
+                            'bestStreak', 'mathSolved', 'logicSolved', 'memoryHighLevel',
+                            'vaultNotes', 'explanationPad', 'codexNotes',
+                            'favoriteGuideIds', 'widgetOrder', 'hiddenWidgets',
+                            'profileData', 'lastCompressedRawBytes', 'lastCompressedBytes', 'lastCompressedSavedPercent',
+                            'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isValidId(userId) && (isOwner() || (isSignedIn() && request.auth.uid == userId));
+
+      // User workspace entries (notes, tasks, goals, compressed backups): STRICTLY PRIVATE to owning uid
+      match /entries/{entryId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(entryId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(entryId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll(['userId', 'domain', 'title', 'payload', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'domain', 'title', 'payload', 'createdAt', 'updatedAt']) &&
+                         isValidWorkspaceEntry(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(entryId) &&
+                         request.auth.uid == userId &&
+                         isValidWorkspaceEntry(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['domain', 'title', 'payload', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(entryId) && request.auth.uid == userId;
+      }
+    }
+
+    match /user_directory/{userId} {
+      allow get: if isValidId(userId) && (isOwner() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isOwner();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'role', 'subscriptionPlan', 'onboardingCompleted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'role', 'subscriptionPlan', 'ownerGrantedPlan',
+                         'onboardingCompleted', 'focusArea', 'surfaceStyle', 'lastActiveMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSummary(incoming()) &&
+                       (isOwner() || (incoming().role == 'MEMBER' && (!('ownerGrantedPlan' in incoming()) || incoming().ownerGrantedPlan == '')));
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserSummary(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isOwner() && incoming().diff(existing()).affectedKeys().hasOnly([
+                           'subscriptionPlan', 'ownerGrantedPlan', 'role', 'updatedAt'
+                         ])) ||
+                         (request.auth.uid == userId &&
+                          (isOwner() || (
+                            (!('role' in existing()) ? incoming().role == 'MEMBER' : incoming().role == existing().role) &&
+                            (!('ownerGrantedPlan' in existing())
+                              ? (!('ownerGrantedPlan' in incoming()) || incoming().ownerGrantedPlan == '')
+                              : ('ownerGrantedPlan' in incoming() && incoming().ownerGrantedPlan == existing().ownerGrantedPlan))
+                          )) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'displayName', 'role', 'subscriptionPlan', 'ownerGrantedPlan', 'onboardingCompleted',
+                            'focusArea', 'surfaceStyle', 'lastActiveMillis', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isValidId(userId) && (isOwner() || (isSignedIn() && request.auth.uid == userId));
+    }
+
+    match /platform_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+
+      allow create: if isOwner() &&
+                       isValidId(configId) &&
+                       incoming().keys().hasAll([
+                         'configId', 'maintenanceMode', 'aiFreeDailyPromptLimit',
+                         'allowSandboxTrials', 'enableCustomSurfaceEffectsForFree',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'configId', 'announcementTitle', 'announcementMessage',
+                         'maintenanceMode', 'maintenanceBanner',
+                         'premiumMonthlyPriceDisplay', 'premiumYearlyPriceDisplay',
+                         'aiFreeDailyPromptLimit', 'allowSandboxTrials',
+                         'enableCustomSurfaceEffectsForFree', 'updatedByEmail',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPlatformConfig(incoming());
+
+      allow update: if isOwner() &&
+                       isValidId(configId) &&
+                       isValidPlatformConfig(incoming()) &&
+                       incoming().configId == existing().configId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'announcementTitle', 'announcementMessage',
+                         'maintenanceMode', 'maintenanceBanner',
+                         'premiumMonthlyPriceDisplay', 'premiumYearlyPriceDisplay',
+                         'aiFreeDailyPromptLimit', 'allowSandboxTrials',
+                         'enableCustomSurfaceEffectsForFree', 'updatedByEmail',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner() && isValidId(configId);
+    }
+
+    match /admin_audit_logs/{logId} {
+      allow get: if isOwner() && isValidId(logId);
+      allow list: if isOwner();
+
+      allow create: if isOwner() &&
+                       isValidId(logId) &&
+                       incoming().keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetId', 'details', 'createdAt']) &&
+                       incoming().keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetId', 'details', 'createdAt']) &&
+                       isValidAdminAuditLog(incoming());
+
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "entities": {
+    "UserWorkspaceProfile": {
+      "title": "UserWorkspaceProfile",
+      "description": "Private authenticated user settings, 2.0 onboarding & AI privacy profile, sandbox subscription status, compressed backup stats, and zero-baseline telemetry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name or Commander alias."
+        },
+        "email": {
+          "type": "string",
+          "description": "Private Google account email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["MEMBER", "OWNER"],
+          "description": "Server-validated role (MEMBER or verified founder OWNER)."
+        },
+        "subscriptionPlan": {
+          "type": "string",
+          "enum": ["FREE", "TRIAL", "PREMIUM", "CANCELLED", "EXPIRED"],
+          "description": "Active sandbox or owner-assigned membership plan."
+        },
+        "ownerGrantedPlan": {
+          "type": "string",
+          "description": "Optional owner support override plan writable strictly by verified Founder Owner accounts."
+        },
+        "accentPreset": {
+          "type": "string",
+          "description": "Selected AccentPreset enum name."
+        },
+        "surfaceStyle": {
+          "type": "string",
+          "enum": ["LIQUID_GLASS", "CLAYMORPHISM", "SKEUOMORPHISM", "NEUMORPHISM", "LIQUID_MORPHISM"],
+          "description": "Selected UI Morphism Surface Style."
+        },
+        "darkTheme": {
+          "type": "boolean",
+          "description": "Whether Obsidian Dark theme is enabled."
+        },
+        "soundChimeEnabled": {
+          "type": "boolean",
+          "description": "Whether focus completion chimes are enabled."
+        },
+        "dailyTaskLimit": {
+          "type": "integer",
+          "description": "Gentle daily task limit guardrail."
+        },
+        "focusMinutes": {
+          "type": "integer",
+          "description": "Default Pomodoro focus duration in minutes."
+        },
+        "shortBreakMinutes": {
+          "type": "integer",
+          "description": "Default Pomodoro short break duration in minutes."
+        },
+        "longBreakMinutes": {
+          "type": "integer",
+          "description": "Default Pomodoro long break duration in minutes."
+        },
+        "wakeHour": {
+          "type": "integer",
+          "description": "Morning wake hour (0-23)."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether 7-step personalized onboarding has been completed."
+        },
+        "monthlyBudgetLimit": {
+          "type": "number",
+          "description": "Monthly budget cap."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Quantum Arena XP score (starts at 0)."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Quantum Arena best streak (starts at 0)."
+        },
+        "mathSolved": {
+          "type": "integer",
+          "description": "Speed-math challenges solved (starts at 0)."
+        },
+        "logicSolved": {
+          "type": "integer",
+          "description": "Logic challenges solved (starts at 0)."
+        },
+        "memoryHighLevel": {
+          "type": "integer",
+          "description": "Highest memory grid sequence level (starts at 0)."
+        },
+        "vaultNotes": {
+          "type": "string",
+          "description": "Sanctuary scratchpad notes."
+        },
+        "explanationPad": {
+          "type": "string",
+          "description": "Feynman scratchpad notes."
+        },
+        "codexNotes": {
+          "type": "string",
+          "description": "Space-Time & Polymath Codex notes."
+        },
+        "favoriteGuideIds": {
+          "type": "array",
+          "description": "IDs of bookmarked guides."
+        },
+        "widgetOrder": {
+          "type": "array",
+          "description": "Ordered DashboardWidgetId names."
+        },
+        "hiddenWidgets": {
+          "type": "array",
+          "description": "Hidden DashboardWidgetId names."
+        },
+        "profileData": {
+          "type": "object",
+          "description": "Nested map holding onboarding answers, AI privacy controls, and sandbox subscription metadata."
+        },
+        "lastCompressedRawBytes": {
+          "type": "integer",
+          "description": "Original byte count before GZIP backup compression."
+        },
+        "lastCompressedBytes": {
+          "type": "integer",
+          "description": "Compressed GZIP+Base64 payload byte size."
+        },
+        "lastCompressedSavedPercent": {
+          "type": "integer",
+          "description": "Percentage of cloud storage saved by compression."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "role",
+        "subscriptionPlan",
+        "accentPreset",
+        "surfaceStyle",
+        "darkTheme",
+        "onboardingCompleted",
+        "monthlyBudgetLimit",
+        "xp",
+        "bestStreak",
+        "mathSolved",
+        "logicSolved",
+        "memoryHighLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceEntry": {
+      "title": "WorkspaceEntry",
+      "description": "User-owned record in any Nexora Life OS domain or GZIP compressed workspace snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "domain": {
+          "type": "string",
+          "description": "Record domain identifier (TASK, GOAL, HABIT, COMPRESSED_BACKUP, etc.)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable title or summary."
+        },
+        "payload": {
+          "type": "object",
+          "description": "Native structured Firestore Map of domain fields."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "domain",
+        "title",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserDirectorySummary": {
+      "title": "UserDirectorySummary",
+      "description": "Privacy-safe account summary for Owner platform analytics & subscription management (excludes private user notes/chats).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["MEMBER", "OWNER"] },
+        "subscriptionPlan": { "type": "string" },
+        "ownerGrantedPlan": { "type": "string" },
+        "onboardingCompleted": { "type": "boolean" },
+        "focusArea": { "type": "string" },
+        "surfaceStyle": { "type": "string" },
+        "lastActiveMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "role",
+        "subscriptionPlan",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Founder-managed global feature flags, sandbox pricing labels, announcements, and maintenance banner.",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string" },
+        "announcementTitle": { "type": "string" },
+        "announcementMessage": { "type": "string" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceBanner": { "type": "string" },
+        "premiumMonthlyPriceDisplay": { "type": "string" },
+        "premiumYearlyPriceDisplay": { "type": "string" },
+        "aiFreeDailyPromptLimit": { "type": "integer" },
+        "allowSandboxTrials": { "type": "boolean" },
+        "enableCustomSurfaceEffectsForFree": { "type": "boolean" },
+        "updatedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "configId",
+        "maintenanceMode",
+        "aiFreeDailyPromptLimit",
+        "allowSandboxTrials",
+        "enableCustomSurfaceEffectsForFree",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Founder Owner privileged action audit log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "actorUid",
+        "actorEmail",
+        "action",
+        "targetId",
+        "details",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspaceProfile" },
+      "description": "Private workspace profile, 2.0 onboarding profile, AI privacy settings, subscription state, and counters."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/WorkspaceEntry" },
+      "description": "Strictly private user-owned subcollection for domain items and GZIP compressed backups."
+    },
+    "/user_directory/{userId}": {
+      "schema": { "$ref": "#/entities/UserDirectorySummary" },
+      "description": "Privacy-safe account directory readable by Founder Owners for platform analytics & subscription support."
+    },
+    "/platform_config/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Global platform configuration and announcements controlled strictly by Founder Owners."
+    },
+    "/admin_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Audit trail of Founder Owner administrative actions."
+    }
+  }
+}
